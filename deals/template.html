@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grocery deals</title>
+<style>
+:root {
+  --bg: #f6f5f2; --surface: #ffffff; --text: #1d1d1b; --muted: #6b6a66;
+  --line: #e4e2dc; --accent: #1f7a4d; --accent-text: #ffffff; --chip: #ecebe6;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161615; --surface: #201f1d; --text: #edece8; --muted: #a3a19b;
+    --line: #34332f; --accent: #3fb47a; --accent-text: #0e1a13; --chip: #2b2a27;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+main { max-width: 720px; margin: 0 auto; padding: 16px; }
+header h1 { font-size: 22px; margin: 0; }
+.updated { color: var(--muted); font-size: 13px; margin: 2px 0 12px; }
+.controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.chip {
+  border: 1px solid var(--line); background: var(--chip); color: var(--muted);
+  border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 14px; cursor: pointer;
+}
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+label.min { margin-left: auto; color: var(--muted); font-size: 14px; }
+select { font: inherit; padding: 4px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--text); }
+ul { list-style: none; margin: 12px 0 0; padding: 0; }
+li a {
+  display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 10px; align-items: center;
+  padding: 10px 12px; margin-bottom: 6px; background: var(--surface);
+  border: 1px solid var(--line); border-radius: 10px; color: inherit; text-decoration: none;
+}
+.pct { font-weight: 700; font-size: 18px; color: var(--accent); text-align: center; }
+.pct.unknown { color: var(--muted); font-size: 14px; }
+.name { font-weight: 600; overflow-wrap: anywhere; }
+.meta { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.badge { display: inline-block; font-size: 12px; padding: 1px 6px; border-radius: 4px; background: var(--chip); color: var(--text); margin-right: 6px; }
+.empty { color: var(--muted); padding: 12px 0; }
+details { margin-top: 20px; }
+summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Grocery deals</h1>
+    <p class="updated">updated __UPDATED_AT__</p>
+    <div class="controls" id="controls">
+      <label class="min">min
+        <select id="threshold">
+          <option value="25">25%</option>
+          <option value="33" selected>33%</option>
+          <option value="50">50%</option>
+        </select>
+      </label>
+    </div>
+  </header>
+  <ul id="ranked"></ul>
+  <details id="unknown-section">
+    <summary>Discount unknown (<span id="unknown-count">0</span>)</summary>
+    <ul id="unknown"></ul>
+  </details>
+</main>
+<script id="deals" type="application/json">__DEALS_JSON__</script>
+<script>
+(() => {
+  const CHAINS = ["AH", "Jumbo", "Spar", "Vomar", "Aldi", "Lidl"];
+  const deals = JSON.parse(document.getElementById("deals").textContent);
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  };
+  let selected = new Set(store.get("chains", CHAINS));
+  const threshold = document.getElementById("threshold");
+  threshold.value = String(store.get("threshold", 33));
+  if (!threshold.value) threshold.value = "33";
+
+  const controls = document.getElementById("controls");
+  for (const chain of CHAINS) {
+    const b = document.createElement("button");
+    b.className = "chip"; b.type = "button"; b.textContent = chain;
+    b.setAttribute("aria-pressed", selected.has(chain));
+    b.onclick = () => {
+      selected.has(chain) ? selected.delete(chain) : selected.add(chain);
+      b.setAttribute("aria-pressed", selected.has(chain));
+      store.set("chains", [...selected]); render();
+    };
+    controls.insertBefore(b, controls.lastElementChild);
+  }
+  threshold.onchange = () => { store.set("threshold", Number(threshold.value)); render(); };
+
+  const euro = (n) => "€" + n.toFixed(2);
+  function label(d) {
+    if (d.old_price && d.price) return `${euro(d.old_price)} → ${euro(d.price)}`;
+    const first = d.deal_text.split(" · ")[0];
+    if (first && first !== d.detail) return first;
+    return d.price ? euro(d.price) : "";
+  }
+  function row(d) {
+    const li = document.createElement("li");
+    const a = document.createElement("a");
+    a.href = d.url; a.target = "_blank"; a.rel = "noopener";
+    const pct = document.createElement("div");
+    pct.className = d.discount === null ? "pct unknown" : "pct";
+    pct.textContent = d.discount === null ? "?" : Math.round(d.discount * 100) + "%";
+    const body = document.createElement("div");
+    const name = document.createElement("div");
+    name.className = "name"; name.textContent = d.name;
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    const badge = document.createElement("span");
+    badge.className = "badge"; badge.textContent = d.chain;
+    meta.append(badge, [label(d), d.detail].filter(Boolean).join(" · "));
+    body.append(name, meta);
+    a.append(pct, body); li.append(a);
+    return li;
+  }
+  function fill(id, list, emptyText) {
+    const ul = document.getElementById(id);
+    ul.replaceChildren(...list.map(row));
+    if (!list.length) {
+      const li = document.createElement("li");
+      li.className = "empty"; li.textContent = emptyText; ul.append(li);
+    }
+  }
+  function render() {
+    const min = Number(threshold.value);
+    const inChain = deals.filter((d) => selected.has(d.chain));
+    const ranked = inChain
+      .filter((d) => d.discount !== null && Math.round(d.discount * 100) >= min)
+      .sort((a, b) => b.discount - a.discount || a.name.localeCompare(b.name));
+    const unknown = inChain
+      .filter((d) => d.discount === null)
+      .sort((a, b) => a.chain.localeCompare(b.chain) || a.name.localeCompare(b.name));
+    fill("ranked", ranked, `No deals of ${min}% or more for the selected chains.`);
+    fill("unknown", unknown, "None.");
+    document.getElementById("unknown-count").textContent = unknown.length;
+  }
+  render();
+})();
+</script>
+</body>
+</html>
