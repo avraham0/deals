@@ -18,6 +18,7 @@ CHAINS = {
     "aldi": "Aldi",
     "lidl": "Lidl",
 }
+_ALWAYS_DISCOUNTED = ("AH", "Jumbo")
 _USER_AGENT = "Mozilla/5.0 (compatible; grocery-deals/1.0)"
 
 
@@ -33,6 +34,10 @@ def build(fetch: Callable[[str], str], out_dir: Path, now: datetime) -> list[Dea
         parsed = parse_chain_page(fetch(slug), label)
         if not parsed:
             raise RuntimeError(f"{label}: 0 deals parsed")
+        if any(not d.name for d in parsed):
+            raise RuntimeError(f"{label}: deal with empty name parsed")
+        if label in _ALWAYS_DISCOUNTED and all(d.discount is None for d in parsed):
+            raise RuntimeError(f"{label}: no known discounts parsed")
         all_deals.extend(parsed)
     deals = [d for d in all_deals if is_shelf_stable(d.name, d.detail)]
     out_dir.mkdir(parents=True, exist_ok=True)

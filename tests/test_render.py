@@ -30,3 +30,7 @@ def test_script_closing_name_round_trips():
 
 def test_json_keys_match_deal_fields():
     assert set(embedded(render_page([deal()], NOW))[0]) == {f.name for f in fields(Deal)}
+
+
+def test_build_time_embedded_for_stale_check():
+    assert 'data-built-at="2026-12-01T05:02:00+00:00"' in render_page([deal()], NOW)

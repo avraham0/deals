@@ -29,3 +29,30 @@ def test_empty_chain_fails_without_writing(tmp_path):
     with pytest.raises(RuntimeError, match="Jumbo: 0 deals"):
         build(fetch, tmp_path, NOW)
     assert not (tmp_path / "index.html").exists()
+
+
+@pytest.mark.parametrize(
+    "fragment",
+    ["pyjama", "snijbonen", "gelpennen", "varkenshaas", "kruidenboter", "soepballetjes", "taugé", "pastakazen", "jamón"],
+)
+def test_fixture_build_drops_non_shelf_items(tmp_path, fragment):
+    deals = build(fixture_fetch, tmp_path, NOW)
+    assert not [d.name for d in deals if fragment in f"{d.name} {d.detail}".lower()]
+
+
+def test_unnamed_deals_fail_build(tmp_path):
+    def fetch(slug: str) -> str:
+        return fixture_fetch(slug).replace("card_title", "renamed_title")
+
+    with pytest.raises(RuntimeError, match="empty name"):
+        build(fetch, tmp_path, NOW)
+    assert not (tmp_path / "index.html").exists()
+
+
+def test_ah_without_any_discount_fails_build(tmp_path):
+    def fetch(slug: str) -> str:
+        html = fixture_fetch(slug)
+        return html.replace("card_text", "x_text").replace("card_prijs", "x_prijs") if slug == "albert_heijn" else html
+
+    with pytest.raises(RuntimeError, match="AH: no known discounts"):
+        build(fetch, tmp_path, NOW)

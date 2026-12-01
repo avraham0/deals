@@ -1,3 +1,4 @@
+import re
 import tomllib
 from functools import cache
 from importlib.resources import files
@@ -10,6 +11,6 @@ def _keywords() -> tuple[tuple[str, ...], tuple[str, ...]]:
 
 
 def is_shelf_stable(name: str, detail: str) -> bool:
-    text = f" {name} {detail} ".lower()
+    text = " " + re.sub(r"[^\w]+", " ", f"{name} {detail}".lower()) + " "
     include, exclude = _keywords()
     return any(k in text for k in include) and not any(k in text for k in exclude)

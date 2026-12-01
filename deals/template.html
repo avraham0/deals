@@ -42,6 +42,7 @@ li a {
 .name { font-weight: 600; overflow-wrap: anywhere; }
 .meta { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
 .badge { display: inline-block; font-size: 12px; padding: 1px 6px; border-radius: 4px; background: var(--chip); color: var(--text); margin-right: 6px; }
+.stale { background: #b3261e; color: #fff; border-radius: 8px; padding: 8px 12px; margin: 0 0 12px; font-weight: 600; }
 .empty { color: var(--muted); padding: 12px 0; }
 details { margin-top: 20px; }
 summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
@@ -51,7 +52,8 @@ summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
 <main>
   <header>
     <h1>Grocery deals</h1>
-    <p class="updated">updated __UPDATED_AT__</p>
+    <p class="updated" id="updated" data-built-at="__BUILT_AT__">updated __UPDATED_AT__</p>
+    <p class="stale" id="stale" hidden>These deals may be out of date: the page hasn't refreshed for over a day.</p>
     <div class="controls" id="controls">
       <label class="min">min
         <select id="threshold">
@@ -144,6 +146,8 @@ summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
     document.getElementById("unknown-count").textContent = unknown.length;
   }
   render();
+  const builtAt = Date.parse(document.getElementById("updated").dataset.builtAt);
+  if (Date.now() - builtAt > 30 * 3600 * 1000) document.getElementById("stale").hidden = false;
 })();
 </script>
 </body>
