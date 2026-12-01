@@ -4,7 +4,7 @@ include = [
   "blik", "conserven", "tomaten in", "gepelde tomaten", "passata", "tomatenpuree",
   "bonen", "kikkererwten", "linzen", " mais ", " maïs ", "pasta", "spaghetti", " penne",
   "macaroni", "fusilli", "noedels", "noodles", "rijst", "couscous", "bloem", "olie",
-  "azijn", "koffie", "thee", "pindakaas", " jam ", "honing", "soep", "bouillon",
+  "azijn", "thee", "pindakaas", " jam ", "honing", "soep", "bouillon",
   "tonijn", "sardines", "ketchup", "mayonaise", "mosterd", "kruiden", "suiker",
   "havermout", "muesli", "cornflakes", "crackers", "beschuit", "toiletpapier",
   "keukenpapier", "wasmiddel", "vaatwastabletten", "tandpasta", "shampoo", "douchegel",
@@ -15,4 +15,9 @@ exclude = [
   "melk", "yoghurt", "brood", "taart", "vlaai", "gebak", "salade", "sushi",
   "kerstster", "potplant", "planten", "snijbonen", "pyjama", "varkens", "boter",
   "kazen", "taugé", "kookgroenten", "balletjes",
+  # drinks and coffee
+  "koffie", "bier", "pils", "radler", "blikjes", "flesje", "krat", "33cl", "50cl", "330 ml", "250ml",
+  "cola", "red bull", "frisdrank", "limonade", "energy", " wijn ", "wijnen", "whisky", "vodka",
+  "jenever", "likeur", "leffe", "amstel", "heineken", "grolsch", "hertog jan", "texels",
+  "warsteiner", "dommelsch", " brand ", "bavaria", "jupiler", "corona",
 ]
