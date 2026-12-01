@@ -22,6 +22,7 @@ def _text(card, selector: str) -> str:
 
 def parse_chain_page(html: str, chain: str) -> list[Deal]:
     deals: dict[str, Deal] = {}
+    seen: set[tuple] = set()
     for card in BeautifulSoup(html, "html.parser").select('li[id^="product-"]'):
         link = card.select_one("a.product-title[href]")
         if link is None:
@@ -35,6 +36,10 @@ def parse_chain_page(html: str, chain: str) -> list[Deal]:
         old_price = parse_price(_text(card, "span.card_prijs-oud"))
         parts = [prijs if price is None else "", detail]
         deal_text = " · ".join(dict.fromkeys(p for p in parts if p))
+        key = (_text(card, "h3.card_title"), detail, deal_text, old_price, price)
+        if key in seen:
+            continue
+        seen.add(key)
         img = card.select_one("img.card_productimage[src]")
         deals[url] = Deal(
             chain=chain,

@@ -56,3 +56,8 @@ CARD = (
 
 def test_duplicate_card_parsed_once():
     assert len(parse_chain_page(f"<ul>{CARD}{CARD}</ul>", "AH")) == 1
+
+
+def test_same_product_under_two_urls_parsed_once():
+    deals = parse_chain_page(load("lidl"), "Lidl")
+    assert sum(d.name == "GRAND ITALIA Penne tradizionali" for d in deals) == 1
