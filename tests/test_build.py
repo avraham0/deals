@@ -2,8 +2,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
+import requests
 
-from deals.build import CHAINS, build
+from deals.build import CHAINS, build, fetch
 from deals.shelf import is_shelf_stable
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -56,3 +57,44 @@ def test_ah_without_any_discount_fails_build(tmp_path):
 
     with pytest.raises(RuntimeError, match="AH: no known discounts"):
         build(fetch, tmp_path, NOW)
+
+
+def response(status: int) -> requests.Response:
+    r = requests.Response()
+    r.status_code = status
+    r._content = b"<html>ok</html>"
+    r.url = "https://example.test"
+    return r
+
+
+def fake_get(*statuses: int):
+    queue = list(statuses)
+    calls = []
+
+    def get(url, **kwargs):
+        calls.append(url)
+        return response(queue.pop(0))
+
+    return get, calls
+
+
+def test_fetch_retries_refused_request_then_succeeds():
+    get, calls = fake_get(403, 403, 200)
+    sleeps = []
+    assert fetch("lidl", get=get, sleep=sleeps.append) == "<html>ok</html>"
+    assert len(calls) == 3
+    assert sleeps == [60, 60]
+
+
+def test_fetch_gives_up_after_three_attempts():
+    get, calls = fake_get(403, 403, 403)
+    with pytest.raises(requests.HTTPError):
+        fetch("lidl", get=get, sleep=lambda s: None)
+    assert len(calls) == 3
+
+
+def test_fetch_does_not_retry_not_found():
+    get, calls = fake_get(404)
+    with pytest.raises(requests.HTTPError):
+        fetch("lidl", get=get, sleep=lambda s: None)
+    assert len(calls) == 1

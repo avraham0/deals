@@ -1,4 +1,5 @@
 import sys
+import time
 from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
@@ -22,10 +23,18 @@ _ALWAYS_DISCOUNTED = ("AH", "Jumbo")
 _USER_AGENT = "Mozilla/5.0 (compatible; deals/1.0)"
 
 
-def fetch(slug: str) -> str:
-    response = requests.get(f"{BASE_URL}/aanbiedingen/{slug}", headers={"User-Agent": _USER_AGENT}, timeout=30)
-    response.raise_for_status()
-    return response.text
+_ATTEMPTS = 3
+_RETRY_WAIT_SECONDS = 60
+_RETRY_STATUSES = {403, 429, 500, 502, 503, 504}
+
+
+def fetch(slug: str, get=requests.get, sleep=time.sleep) -> str:
+    for attempt in range(1, _ATTEMPTS + 1):
+        response = get(f"{BASE_URL}/aanbiedingen/{slug}", headers={"User-Agent": _USER_AGENT}, timeout=30)
+        if response.status_code not in _RETRY_STATUSES or attempt == _ATTEMPTS:
+            response.raise_for_status()
+            return response.text
+        sleep(_RETRY_WAIT_SECONDS)
 
 
 def build(fetch: Callable[[str], str], out_dir: Path, now: datetime) -> list[Deal]:
