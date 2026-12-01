@@ -33,10 +33,11 @@ label.min { margin-left: auto; color: var(--muted); font-size: 14px; }
 select { font: inherit; padding: 4px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--text); }
 ul { list-style: none; margin: 12px 0 0; padding: 0; }
 li a {
-  display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 10px; align-items: center;
+  display: grid; grid-template-columns: 56px minmax(0, 1fr) 48px; gap: 10px; align-items: center;
   padding: 10px 12px; margin-bottom: 6px; background: var(--surface);
   border: 1px solid var(--line); border-radius: 10px; color: inherit; text-decoration: none;
 }
+.thumb { width: 56px; height: 56px; object-fit: contain; background: #fff; border-radius: 6px; }
 .pct { font-weight: 700; font-size: 18px; color: var(--accent); text-align: center; }
 .pct.unknown { color: var(--muted); font-size: 14px; }
 .name { font-weight: 600; overflow-wrap: anywhere; }
@@ -121,7 +122,10 @@ summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
     badge.className = "badge"; badge.textContent = d.chain;
     meta.append(badge, [label(d), d.detail].filter(Boolean).join(" · "));
     body.append(name, meta);
-    a.append(pct, body); li.append(a);
+    const thumb = document.createElement(d.image ? "img" : "div");
+    thumb.className = "thumb";
+    if (d.image) { thumb.src = d.image; thumb.alt = ""; thumb.loading = "lazy"; }
+    a.append(thumb, body, pct); li.append(a);
     return li;
   }
   function fill(id, list, emptyText) {

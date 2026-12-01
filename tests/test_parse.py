@@ -26,6 +26,7 @@ def test_ah_one_plus_one():
     assert "1+1 gratis" in d.deal_text
     assert d.discount == 0.5
     assert d.chain == "AH"
+    assert d.image.endswith("/1433710.webp")
     assert d.url == "https://www.supermarktaanbiedingen.com/aanbieding/ah-mandarijnen-net-1-kilo-1-1-gratis"
 
 
