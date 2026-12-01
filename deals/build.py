@@ -19,7 +19,7 @@ CHAINS = {
     "lidl": "Lidl",
 }
 _ALWAYS_DISCOUNTED = ("AH", "Jumbo")
-_USER_AGENT = "Mozilla/5.0 (compatible; grocery-deals/1.0)"
+_USER_AGENT = "Mozilla/5.0 (compatible; deals/1.0)"
 
 
 def fetch(slug: str) -> str:
