@@ -1,0 +1,17 @@
+# Lowercase substrings matched against " <name> <detail> ". Exclude wins.
+# A leading space anchors a term to a word start (" vers" skips "diverse").
+include = [
+  "blik", "conserven", "tomaten in", "gepelde tomaten", "passata", "tomatenpuree",
+  "bonen", "kikkererwten", "linzen", "mais", "maïs", "pasta", "spaghetti", "penne",
+  "macaroni", "fusilli", "noedels", "noodles", "rijst", "couscous", "bloem", "olie",
+  "azijn", "koffie", "thee", "pindakaas", "jam", "honing", "soep", "bouillon",
+  "tonijn", "sardines", "ketchup", "mayonaise", "mosterd", "kruiden", "suiker",
+  "havermout", "muesli", "cornflakes", "crackers", "beschuit", "toiletpapier",
+  "keukenpapier", "wasmiddel", "vaatwastabletten", "tandpasta", "shampoo", "douchegel",
+]
+exclude = [
+  " vers", "gekoeld", "diepvries", "sperzie", "tuinbonen", "snoepgroente", "soepgroente",
+  "bloemkool", "bloemen", "kip", "gehakt", "vlees", " vis ", "zalm", "garnalen", " kaas",
+  "melk", "yoghurt", "brood", "taart", "vlaai", "gebak", "salade", "sushi",
+  "kerstster", "potplant", "planten",
+]
