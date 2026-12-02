@@ -23,6 +23,11 @@ def test_build_writes_shelf_stable_page(tmp_path):
     assert {d.chain for d in deals} == set(CHAINS.values())
 
 
+def test_build_includes_dirk(tmp_path):
+    deals = build(fixture_fetch, tmp_path, NOW)
+    assert any(d.chain == "Dirk" and d.name == "Aquafresh tandpasta" for d in deals)
+
+
 def test_empty_chain_fails_without_writing(tmp_path):
     def fetch(slug: str) -> str:
         return "<html></html>" if slug == "jumbo" else fixture_fetch(slug)

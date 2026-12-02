@@ -18,6 +18,7 @@ CHAINS = {
     "vomar": "Vomar",
     "aldi": "Aldi",
     "lidl": "Lidl",
+    "dirk": "Dirk",
 }
 _ALWAYS_DISCOUNTED = ("AH", "Jumbo")
 _USER_AGENT = "Mozilla/5.0 (compatible; deals/1.0)"

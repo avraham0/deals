@@ -74,13 +74,14 @@ summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
 <script id="deals" type="application/json">__DEALS_JSON__</script>
 <script>
 (() => {
-  const CHAINS = ["AH", "Jumbo", "Spar", "Vomar", "Aldi", "Lidl"];
+  const CHAINS = ["AH", "Jumbo", "Spar", "Vomar", "Aldi", "Lidl", "Dirk"];
   const deals = JSON.parse(document.getElementById("deals").textContent);
   const store = {
     get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
   };
-  let selected = new Set(store.get("chains", CHAINS));
+  const hidden = new Set(store.get("hiddenChains", []));
+  const selected = new Set(CHAINS.filter((c) => !hidden.has(c)));
   const threshold = document.getElementById("threshold");
   threshold.value = String(store.get("threshold", 33));
   if (!threshold.value) threshold.value = "33";
@@ -93,7 +94,7 @@ summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
     b.onclick = () => {
       selected.has(chain) ? selected.delete(chain) : selected.add(chain);
       b.setAttribute("aria-pressed", selected.has(chain));
-      store.set("chains", [...selected]); render();
+      store.set("hiddenChains", CHAINS.filter((c) => !selected.has(c))); render();
     };
     controls.insertBefore(b, controls.lastElementChild);
   }

@@ -40,7 +40,7 @@ def test_lidl_old_and_new_price():
 
 @pytest.mark.parametrize(
     "slug, minimum",
-    [("albert_heijn", 50), ("jumbo", 50), ("vomar", 50), ("aldi", 50), ("lidl", 50), ("spar", 20)],
+    [("albert_heijn", 50), ("jumbo", 50), ("vomar", 50), ("aldi", 50), ("lidl", 50), ("spar", 20), ("dirk", 10)],
 )
 def test_fixture_parses_unique_deals(slug, minimum):
     deals = parse_chain_page(load(slug), slug)
